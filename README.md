@@ -14,8 +14,11 @@ For 1–7 September 2026, the included example contains 336 half-hour periods. T
 | Gas cost +30% | 85.09 | 809.62 | 267.18 |
 | Carbon cost +30% | 74.03 | 809.62 | 267.18 |
 | Wind generation −20% | 69.57 | 1,149.25 | 379.25 |
+| Stress: supply proxy +30% | 71.82 | 2,013.07 | 668.63 |
 
 Every base-case period selects the first gas block, so the model produces a flat cost proxy. Lower wind increases the calculated gas requirement but does not move it into a more expensive block in this example. This is a finding about the chosen model and week—not evidence that actual market prices were flat or unaffected by wind. Fuel and carbon cost scenarios change assumed marginal costs while the generation volumes are held by the dispatch assumptions.
+
+The +30% proxy scenario is an extreme modelling stress, not a plausible forecast or an observed demand shock. It moves 86 of 336 periods to the second gas block, illustrating why the model's cost proxy changes only when an assumed capacity threshold is crossed. The input being scaled is a FUELHH supply proxy, not actual national demand.
 
 The model also includes generation-weighted **modelled** capture-price calculations and a simple in-sample battery exercise. Neither is observed revenue. The battery excludes capital costs, degradation, price feedback and other revenue streams; it is not a financial appraisal.
 

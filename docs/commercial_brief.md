@@ -10,6 +10,8 @@ The base case estimates 809.62 GWh of gas generation and 267.18 ktCO₂, with a 
 
 With wind output reduced by 20%, gas generation rises to 1,149.25 GWh and gas emissions to 379.25 ktCO₂. The cost proxy stays at £69.57/MWh because the same assumed gas block remains marginal. This is an important feature of the specified cost stack, not a claim that actual wholesale prices would be unchanged. The scenario does not measure actual renewable curtailment.
 
+An extreme +30% stress applied to the supply proxy moves 86 of 336 periods to the next gas block and raises the average modelled cost proxy to £71.82/MWh. This is a threshold illustration, not an actual demand forecast or a calibrated stress test.
+
 ## Commercial interpretation
 
 In this stylised example a gas buyer or gas-fired generator is exposed to fuel and carbon assumptions, while weaker wind increases modelled gas generation and emissions. No participant's profit or actual contract exposure is calculated. Renewable capture values or battery cashflows calculated from this flat proxy would be highly dependent on the simplified assumptions and should not inform investment decisions.
