@@ -1,52 +1,63 @@
-# GB electricity market economics
+# GB Electricity Market Economics
 
-**How might gas prices, carbon costs and renewable output affect electricity generation economics?** This Python project combines Elexon generation and market-index data with a simplified gas-fleet model to explore historical conditions and hypothetical scenarios.
+As the generation mix changes, electricity market economics depend on both the cost of generating power and the availability of different energy sources. I developed a simplified merit-order model in Python to explore how gas and carbon prices, renewable output and supply conditions affect gas generation, marginal costs and emissions in Great Britain.
 
-The model estimates a **marginal generation-cost proxy**, not an observed wholesale electricity price or a price forecast. Plant capacities, efficiencies, emissions factors and operating costs are illustrative.
+The project combines **1,344 half-hourly observations across four selected weeks in 2026** with historical gas and carbon price inputs, observed electricity market prices and hypothetical scenarios.
 
-## What I found
+## Key findings
 
-![Observed short-term market index and gas cost using historical input proxies](figures/historical_input_costs.png)
+### Historical market conditions
 
-I compared four selected 2026 weeks using daily gas system-average prices, monthly UK ETS allowance futures averages and an approximate carbon-price-support charge. All 1,344 half-hour periods had positive-volume APXMIDP price observations.
+I compared modelled gas marginal generation costs with the observed Elexon short-term electricity market index across four periods, using historical proxies for gas and carbon prices.
 
-| Week | Mean modelled cost (£/MWh) | Mean observed APXMIDP (£/MWh) |
-|---|---:|---:|
-| High-wind winter, 21–27 Jan | 92.47 | 96.70 |
-| Summer, 13–19 Jul | 107.42 | 111.06 |
-| September, 1–7 Sep | 135.50 | 110.84 |
-| Low-wind autumn, 5–11 Nov | 174.76 | 218.08 |
+![Observed short-term market index and modelled generation costs for four weeks](figures/historical_input_costs.png)
 
-The model follows changes in the chosen input prices but does not reproduce all variations in the observed short-term market index. The low-wind November week also had the highest mean observed price in this selection, but the weeks differ in other ways: this comparison does **not** establish that wind alone caused the difference.
+| Period (2026) | Modelled cost (£/MWh) | Observed index (£/MWh) |
+| :--- | ---: | ---: |
+| 21–27 January – high wind | 92.47 | 96.70 |
+| 13–19 July – summer | 107.42 | 111.06 |
+| 1–7 September | 135.50 | 110.84 |
+| 5–11 November – low wind | 174.76 | 218.08 |
 
-In a separate illustrative September scenario, reducing wind output by 20% raises modelled gas generation from **809.62 to 1,149.25 GWh**. The modelled cost remains £69.57/MWh because the same assumed gas block remains marginal. This explains the model's flat line; it is not a conclusion that actual prices would be unchanged.
+November had the highest observed mean electricity price of the four weeks, coinciding with higher gas input prices and low wind conditions. However, the model underestimates the November market index and overestimates it in September. The comparison illustrates why fuel-cost fundamentals are useful for understanding market conditions, but insufficient to explain wholesale prices on their own. The selected weeks differ in several respects, so their price differences cannot be attributed to wind alone.
 
-## How it works
+### Sensitivity to fuel costs and renewable generation
 
-1. Build a half-hourly operational supply proxy from historical Elexon FUELHH fuel data.
-2. Scale selected non-gas generation for a hypothetical scenario and dispatch an assumed gas fleet against the remaining requirement.
-3. Calculate a gas marginal-cost proxy, modelled generation and emissions; compare the proxy with Elexon's observed APXMIDP index for context.
-4. Explore fixed illustrative cost scenarios and a separate retrospective run using historical input-price proxies.
+In a separate illustrative September scenario, I varied individual inputs while holding other assumptions constant to examine their effects on generation economics.
 
-The gas input is ONS's **on-the-day balancing-market system average**, not necessarily the contract a generator purchased. Carbon inputs are **monthly averages of UKA futures** plus approximate carbon-price support. They include information unavailable at some historical trading times. Plant parameters are not calibrated to individual stations; gas-day alignment and calorific-value bases need further verification. APXMIDP is a short-term market index, so the chart is not like-for-like forecast validation.
+| Scenario | Mean modelled cost (£/MWh) | Gas generation (GWh) | Gas emissions (ktCO₂) |
+| :--- | ---: | ---: | ---: |
+| Base case | 69.57 | 809.62 | 267.18 |
+| Gas price +30% | 85.09 | 809.62 | 267.18 |
+| Carbon price +30% | 74.03 | 809.62 | 267.18 |
+| Wind output −20% | 69.57 | 1,149.25 | 379.25 |
 
-The Elexon series is an operational metered subset, not total national demand. Baseline gas equals observed gas by construction and is not independent validation. The four weeks were retrospectively selected and are not representative of the whole year. See [historical inputs and limitations](docs/historical_inputs.md) and [period selection and assumptions](docs/historical_comparison.md).
+- **Fuel and carbon exposure:** a 30% rise in the assumed gas price increases modelled marginal cost by 22.3%, while a 30% carbon price rise increases it by 6.4%.
+- **Renewable availability:** reducing wind generation by 20% increases the modelled gas requirement by 42%, with a corresponding increase in gas emissions. The marginal cost is unchanged because the same assumed gas block remains marginal.
+- **Capacity constraints:** an extreme 30% increase in the operational supply proxy moves 86 of 336 periods onto a more expensive gas block, illustrating the effect of crossing an assumed capacity threshold.
 
-## Where to look
+These results distinguish the **cost** of gas-fired generation from the **quantity** required to meet the remaining supply requirement. The flat marginal cost in the wind scenario is a consequence of the simplified model, not a prediction that real market prices would remain unchanged.
 
-| I want to… | Start here |
-|---|---|
-| Understand the commercial implications | [Commercial briefing](docs/commercial_brief.md) |
-| Inspect historical input prices and limitations | [Historical inputs](docs/historical_inputs.md) |
-| See how the four weeks were chosen | [Historical comparison](docs/historical_comparison.md) |
-| Explore fixed-input scenarios | Run `analysis.py`, then `plot_results.py` |
-| Inspect the model code | `grid_insight/model.py` |
+## Approach
 
-The original synthetic teaching simulator remains in `merit_order.py` and `notebooks/`; it is separate from the real-data scenario model. Older figures are available in the repository history and are not evidence of the current results. Battery and renewable capture-price calculations are modelled illustrations, not actual revenue or investment appraisals.
+1. Use Elexon generation data to construct a half-hourly operational supply proxy.
+2. Estimate gas dispatch and marginal generation costs using illustrative plant capacities, efficiencies, fuel costs and carbon emissions factors.
+3. Compare the costs with observed APXMIDP electricity market-index prices, using daily ONS gas system-average prices, monthly UK ETS futures averages and indicative carbon price support.
+4. Test alternative fuel, carbon and renewable-generation scenarios to explore cost, generation and emissions sensitivities.
 
-## Run the project
+The model estimates a marginal generation-cost proxy, **not a wholesale electricity price forecast**. Baseline gas generation equals observed gas by construction, and FUELHH is a metered operational subset rather than total national demand. Plant parameters are illustrative; the historical price inputs may not reflect actual procurement costs and include information unavailable at the time of trading. Gas-day alignment and calorific-value conventions also need further verification. The four retrospectively selected weeks are not representative of the entire year.
 
-From this folder, with Python installed:
+## Further analysis and reproducibility
+
+| Resource | Contents |
+| :--- | :--- |
+| [Commercial briefing](docs/commercial_brief.md) | Scenario interpretation and commercial implications |
+| [Historical inputs](docs/historical_inputs.md) | Gas and carbon price sources and assumptions |
+| [Historical comparison](docs/historical_comparison.md) | Period selection and market-index comparison |
+| [Scenario results](outputs/scenario_comparison.csv) | Generation, cost and emissions sensitivities |
+| [Historical results](outputs/historical_input_comparison.csv) | Four-week comparison |
+
+To reproduce the scenario analysis and historical figures:
 
 ```bash
 python -m venv .venv
@@ -61,8 +72,8 @@ python historical_input_analysis.py
 python plot_historical_inputs.py
 ```
 
-On Windows, use `.venv\Scripts\activate` instead. The included cleaned data supports the four-week analysis offline. Fetching other periods requires internet access; historical API revisions may change results. Scripts write results to `outputs/`.
+On Windows, activate with `.venv\Scripts\activate`. Included data supports the selected weeks offline; fetching different periods requires internet access. The original synthetic teaching simulator in `merit_order.py` and `notebooks/` is separate from the historical analysis. Earlier figures are retained in repository history; battery and capture-price illustrations are not actual revenue or investment appraisals.
 
 ## Data and attribution
 
-Contains BMRS data © Elexon Limited copyright and database right 2025–2026, subject to the [BMRS data licence](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/) and [API terms](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-use-bmrs-api/). The ONS and UK ETS Authority price data are Crown copyright under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/); see the source links and definitions in [historical inputs](docs/historical_inputs.md). This independent project is not endorsed by Elexon. The software licence does not override data terms.
+Contains BMRS data © Elexon Limited copyright and database right 2025–2026, subject to the [BMRS data licence](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/) and [API terms](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-use-bmrs-api/). ONS and UK ETS Authority price data are Crown copyright under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/); source definitions are in [historical inputs](docs/historical_inputs.md). The software licence does not override data terms. This independent project is not endorsed by Elexon.
