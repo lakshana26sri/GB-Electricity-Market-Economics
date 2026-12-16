@@ -4,7 +4,22 @@
 
 This research demonstration uses a real Elexon FUELHH generation sample as its starting point and hypothetical scenarios for the counterfactuals. The gas fleet, costs, efficiencies and emissions factors are illustrative. **The modelled marginal cost is not an observed wholesale price or a price forecast.**
 
-## Findings for the included sample
+## Historical price context across four weeks
+
+![Elexon market index and illustrative gas-stack costs for four weeks](figures/historical_price_context.png)
+
+I compared the simplified gas-stack cost with Elexon's APXMIDP short-term market index across four retrospectively selected 2026 weeks. Each week has 336 half-hour periods and 336 positive-volume price observations. The gas and carbon prices and fleet are fixed illustrative assumptions across all four weeks; the observed index is not a day-ahead price and the cost proxy is not a forecast of it.
+
+| Week | Mean metered wind (MW) | Mean gas-cost proxy (£/MWh) | Mean APXMIDP (£/MWh) | Observed price range (£/MWh) |
+|---|---:|---:|---:|---:|
+| High-wind winter, 21–27 Jan | 14,912 | 70.51 | 96.70 | 62.33–134.72 |
+| Summer example, 13–19 Jul | 5,184 | 69.81 | 111.06 | 4.00–194.60 |
+| September example, 1–7 Sep | 10,108 | 69.57 | 110.84 | −23.28–208.37 |
+| Low-wind autumn, 5–11 Nov | 3,075 | 77.90 | 218.08 | 145.39–498.16 |
+
+The index varies much more than the proxy; the November week has the lowest metered wind and highest mean index in this selection. The weeks differ in many other ways, so this is not evidence that wind alone caused the price difference. High and low wind were selected after inspecting the archive and are not representative estimates for the full year. See [period selection and assumptions](docs/historical_comparison.md).
+
+## Scenario results for the September week
 
 ![Illustrative scenario cost and emissions comparison](figures/scenario_comparison.png)
 
@@ -24,7 +39,7 @@ The +30% proxy scenario is an extreme modelling stress, not a plausible forecast
 
 The model also includes generation-weighted **modelled** capture-price calculations and a simple in-sample battery exercise. Neither is observed revenue. The battery excludes capital costs, degradation, price feedback and other revenue streams; it is not a financial appraisal.
 
-The original introductory synthetic simulator is retained in this repository as `merit_order.py` and `notebooks/merit_order_simulator.ipynb`. It is a separate teaching model with its own assumptions; the scenario results above come from `analysis.py` and `grid_insight/`. Other older files in `figures/` were produced by earlier versions and do not show the new scenarios.
+The original introductory synthetic simulator is retained in this repository as `merit_order.py` and `notebooks/merit_order_simulator.ipynb`. It is a separate teaching model with its own assumptions; the scenario results above come from `analysis.py` and `grid_insight/`. Earlier figures are preserved under `legacy/figures/` and do not show the current analysis.
 
 ## Reproduce
 
@@ -34,6 +49,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python analysis.py
 python plot_results.py
+python multi_period.py
+python plot_periods.py
 python -m unittest discover -s tests -v
 ```
 
