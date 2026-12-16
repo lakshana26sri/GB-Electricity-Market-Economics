@@ -4,7 +4,22 @@
 
 This research demonstration uses a real Elexon FUELHH generation sample as its starting point and hypothetical scenarios for the counterfactuals. The gas fleet, costs, efficiencies and emissions factors are illustrative. **The modelled marginal cost is not an observed wholesale price or a price forecast.**
 
-## Historical price context across four weeks
+## Historical gas and carbon inputs
+
+![Observed short-term market index and gas cost using historical input proxies](figures/historical_input_costs.png)
+
+I also run a retrospective version using real **daily gas system-average prices**, official **monthly UK ETS allowance futures averages**, and £18/tCO₂ carbon-price support. Fleet capacities, efficiencies, operating costs and emissions factors remain illustrative. The inputs are proxies for market conditions, not the prices actually paid by each plant.
+
+| Week | Mean gas SAP (£/MWh thermal) | UKA monthly average (£/tCO₂) | Mean modelled cost (£/MWh) | Mean observed APXMIDP (£/MWh) |
+|---|---:|---:|---:|---:|
+| High-wind winter, 21–27 Jan | 34.67 | 68.26 | 92.47 | 96.70 |
+| Summer, 13–19 Jul | 45.69 | 58.68 | 107.42 | 111.06 |
+| September, 1–7 Sep | 61.89 | 60.17 | 135.50 | 110.84 |
+| Low-wind autumn, 5–11 Nov | 73.61 | 63.52 | 174.76 | 218.08 |
+
+The gas series is the on-the-day balancing-market system average, not a day-ahead NBP contract; the allowance series is a monthly average of December futures. The model adds £18/tCO₂ for carbon-price support. Monthly carbon averages and daily SAP are applied retrospectively: neither is necessarily known when electricity is traded. This is not a real-time forecast, trading backtest, plant-cost reconstruction or validation of APXMIDP. See [input definitions, date alignment and limitations](docs/historical_inputs.md).
+
+## Historical price context: fixed illustrative inputs
 
 ![Elexon market index and illustrative gas-stack costs for four weeks](figures/historical_price_context.png)
 
@@ -51,6 +66,8 @@ python analysis.py
 python plot_results.py
 python multi_period.py
 python plot_periods.py
+python historical_input_analysis.py
+python plot_historical_inputs.py
 python -m unittest discover -s tests -v
 ```
 
