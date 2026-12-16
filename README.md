@@ -1,34 +1,44 @@
-# UK-style electricity merit-order simulator
+# GB electricity market economics: scenarios and gas dispatch
 
-A compact **educational simulation** of hourly dispatch, marginal generation cost and emissions. Demand, wind and solar are synthetic; capacities and cost assumptions are illustrative. This is not a forecast or a validated model of GB market prices.
+**Research question:** How might changes in fuel costs, carbon costs and renewable generation affect the gas-generation requirement, marginal cost and emissions in a simplified GB electricity system?
 
-## Question
+This research demonstration uses a real Elexon FUELHH generation sample as its starting point and hypothetical scenarios for the counterfactuals. The gas fleet, costs, efficiencies and emissions factors are illustrative. **The modelled marginal cost is not an observed wholesale price or a price forecast.**
 
-How do renewable output, demand and carbon costs affect dispatch and the cost of the marginal thermal generator in a simplified power system?
+## Findings for the included sample
 
-The model produces one-day and seven-day examples using a reproducible random seed. It assumes nuclear runs at up to 95% of its illustrative capacity, curtailed if demand is lower. Available wind and solar are then used up to remaining demand, with surplus curtailed proportionally. Gas and coal are dispatched by variable cost plus carbon cost, subject to their capacity limits. If supply is insufficient, unserved demand is recorded and the cost proxy is left undefined rather than inventing a scarcity price.
+For 1–7 September 2026, the included example contains 336 half-hour periods. The table is reproducible with `python analysis.py`.
 
-For example, at a carbon cost of €80/tCO₂, gas costs €83/MWh and coal €162/MWh under the included assumptions. If coal is needed, coal sets the cost proxy; if all available generation is insufficient, the model reports a shortage. These values are examples, not sourced market observations or claims about current UK prices. Emissions are calculated from dispatched generation and assumed intensities.
+| Scenario | Mean cost proxy (£/MWh) | Gas generation (GWh) | Modelled gas emissions (ktCO₂) |
+|---|---:|---:|---:|
+| Base | 69.57 | 809.62 | 267.18 |
+| Gas cost +30% | 85.09 | 809.62 | 267.18 |
+| Carbon cost +30% | 74.03 | 809.62 | 267.18 |
+| Wind generation −20% | 69.57 | 1,149.25 | 379.25 |
 
-## Run the model
+Every base-case period selects the first gas block, so the model produces a flat cost proxy. Lower wind increases the calculated gas requirement but does not move it into a more expensive block in this example. This is a finding about the chosen model and week—not evidence that actual market prices were flat or unaffected by wind. Fuel and carbon cost scenarios change assumed marginal costs while the generation volumes are held by the dispatch assumptions.
+
+The model also includes generation-weighted **modelled** capture-price calculations and a simple in-sample battery exercise. Neither is observed revenue. The battery excludes capital costs, degradation, price feedback and other revenue streams; it is not a financial appraisal.
+
+The original introductory synthetic simulator is retained in this repository as `merit_order.py` and `notebooks/merit_order_simulator.ipynb`. It is a separate teaching model with its own assumptions; the scenario results above come from `analysis.py` and `grid_insight/`. Older files in `figures/` were produced by earlier versions and do not show the new scenarios.
+
+## Reproduce
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pip install jupyter
-jupyter notebook notebooks/merit_order_simulator.ipynb
+python analysis.py
+python -m unittest discover -s tests -v
 ```
 
-From the project root, run the checks with `python -m unittest discover -s tests -v`. The notebook imports the reusable model in `merit_order.py`.
+The included sample works offline. `grid_insight.data.historical_data` can fetch other periods from Elexon with internet access; API changes, revisions or missing records can affect a rerun. The output CSV is in `outputs/`.
 
-## Assumptions and limits
+## Model boundary
 
-- The simulated system is simplified and uses euros for its illustrative inputs. It is not calibrated to a particular historical GB period; its output is not an observed wholesale or market-clearing price.
-- Nuclear is treated as must-run except when demand is lower. This is a modelling simplification, not a representation of actual plant constraints or market bidding. When renewables are marginal the proxy is zero; nuclear-only supply uses its assumed variable cost. Storage, imports, unit commitment, network constraints, start-up costs and market bids are excluded.
-- Demand and renewable profiles are generated, not retrieved from Elexon. No comparison against real market prices is made. Coal is retained as a hypothetical technology for teaching the dispatch logic.
-- One-hour periods make MW values numerically equivalent to MWh per period. The `emissions_t` column reports tonnes for each hour.
+FUELHH is a metered operational subset, not total national demand; embedded generation may be missing. The demand input here is an accounting supply proxy. Baseline gas equals observed gas by construction and is **not an independent validation**. Non-gas outputs are scaled rather than economically dispatched. This is not unit commitment, a balancing model or a complete market simulation. Non-gas surplus is not measured curtailment; the scarcity value is an explicit assumption.
 
-This introductory simulator demonstrates the dispatch concept. The separate GB Power Market Research project uses historical Elexon data for scenario analysis and explores experimental gas-generation forecasting; its model and results are different.
+The [commercial briefing](docs/commercial_brief.md) explains what these scenarios can and cannot support. The [data and assumptions](docs/data_sources.md) note describes sources, price context and limitations. Forecasting is a separate research project.
 
-The existing `figures/` images were produced by an earlier version and are retained as historical artifacts; they do not show the corrected model. Run the updated notebook to generate current figures.
+## Data attribution
+
+Contains BMRS data © Elexon Limited copyright and database right 2025–2026. Data is subject to the [BMRS data licence](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/) and API use to [Elexon's API terms](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-use-bmrs-api/). This independent project is not endorsed by Elexon. The software licence does not override data terms.
