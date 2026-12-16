@@ -6,6 +6,8 @@ This research demonstration uses a real Elexon FUELHH generation sample as its s
 
 ## Findings for the included sample
 
+![Illustrative scenario cost and emissions comparison](figures/scenario_comparison.png)
+
 For 1–7 September 2026, the included example contains 336 half-hour periods. The table is reproducible with `python analysis.py`.
 
 | Scenario | Mean cost proxy (£/MWh) | Gas generation (GWh) | Modelled gas emissions (ktCO₂) |
@@ -22,7 +24,7 @@ The +30% proxy scenario is an extreme modelling stress, not a plausible forecast
 
 The model also includes generation-weighted **modelled** capture-price calculations and a simple in-sample battery exercise. Neither is observed revenue. The battery excludes capital costs, degradation, price feedback and other revenue streams; it is not a financial appraisal.
 
-The original introductory synthetic simulator is retained in this repository as `merit_order.py` and `notebooks/merit_order_simulator.ipynb`. It is a separate teaching model with its own assumptions; the scenario results above come from `analysis.py` and `grid_insight/`. Older files in `figures/` were produced by earlier versions and do not show the new scenarios.
+The original introductory synthetic simulator is retained in this repository as `merit_order.py` and `notebooks/merit_order_simulator.ipynb`. It is a separate teaching model with its own assumptions; the scenario results above come from `analysis.py` and `grid_insight/`. Other older files in `figures/` were produced by earlier versions and do not show the new scenarios.
 
 ## Reproduce
 
@@ -31,6 +33,7 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python analysis.py
+python plot_results.py
 python -m unittest discover -s tests -v
 ```
 
